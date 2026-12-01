@@ -136,9 +136,10 @@ class Track():
 class TrackManager():
     def __init__(self, roi, min_hits=3, max_misses_lost=10, max_misses_delete=60,
                  max_assoc_cost=0.7, dup_iou=0.6, dup_frames=3, tracker_type="KCF",
-                 max_still_frames=150, still_move=5):
-        self.max_still_frames = max_still_frames  # frames quieto antes de eliminar
-        self.still_move = still_move              # px minimos para considerar movimiento
+                 max_still_frames=150, still_move=5, min_centroid_dist_frac=0.5):
+        self.min_centroid_dist_frac = min_centroid_dist_frac
+        self.max_still_frames = max_still_frames 
+        self.still_move = still_move             
         self.roi = np.asarray(roi, np.int32)
         self.min_hits = min_hits
         self.max_misses_lost = max_misses_lost
@@ -166,6 +167,7 @@ class TrackManager():
 
         self._lifecycle()
         self._merge_duplicates()
+        self._remove_contained()
 
         if detections is not None:  # un punto de trayectoria por cada frame en el que se detecta
             for t in self.confirmed:
@@ -189,9 +191,21 @@ class TrackManager():
             lost = self._find_lost(d)
             if lost is not None:  # redeteccion conserva el ID
                 self._matched(lost, frame, d)
-            else:
+            elif not self._too_close(d):  # si esta pegada a un track existente, es el mismo objeto
                 self.tracks.append(Track(self.next_id, frame, d, self.tracker_type))
                 self.next_id += 1
+
+    def _too_close(self, detection):
+        if self.min_centroid_dist_frac <= 0:
+            return False
+        dx, dy = center(detection.bbox)
+        d_area = detection.bbox[2] * detection.bbox[3]
+        for t in self.tracks:
+            tx, ty = center(t.bbox)
+            thr = self.min_centroid_dist_frac * np.sqrt(max(t.bbox[2] * t.bbox[3], d_area))
+            if np.hypot(dx - tx, dy - ty) < thr:
+                return True
+        return False
 
     def _matched(self, track, frame, detection):
         was_confirmed = track.state == CONFIRMED
@@ -228,6 +242,20 @@ class TrackManager():
                 continue
             keep.append(t)
         self.tracks = keep
+
+    def _remove_contained(self):
+        remove = set()
+        for a in self.tracks:
+            ax, ay, aw, ah = a.bbox
+            for b in self.tracks:
+                if a is b or b.id in remove or a.id in remove:
+                    continue
+                bx, by, bw, bh = b.bbox
+                if (ax <= bx and ay <= by and ax + aw >= bx + bw and ay + ah >= by + bh
+                        and aw * ah > bw * bh):
+                    remove.add(b.id)
+        if remove:
+            self.tracks = [t for t in self.tracks if t.id not in remove]
 
     def _merge_duplicates(self):
         #Entre dos tracks muy solapados varios frames se conserva el de id mas antiguo

@@ -6,6 +6,7 @@ proposed urls:
     Carretera 1 :https://www.youtube.com/watch?v=Jy1Y9f8NEY0
     Cruce 2 :https://www.youtube.com/watch?v=4cA_-WAm-SE
     Cruce 3 (Suele estar oscuro): https://www.youtube.com/watch?v=2juLrCH5w9U
+    Carretera 4:  https://www.youtube.com/watch?v=JxAeRK743fg
 
 The more objects tracked at once, the slower the program will run. The detection frequency can be reduced with --detect-every N.
 
@@ -42,6 +43,7 @@ def main() -> int:
     parser.add_argument("--fps", help="Fallback FPS if the stream does not report one", type=int, default=30)
     parser.add_argument("--detect-every", help="Extract detections every N frames", type=int, default=3)
     parser.add_argument("--tracker", help="Tracker type", choices=["KCF", "CSRT"], default="KCF")
+    parser.add_argument("--min-centroid-dist", help="Ignore new detections whose centroid is closer than this fraction of the ROI size to an existing track (0 disables)", type=float, default=0.5)
     parser.add_argument("--serve", help="Serve the output as MJPEG on this port instead of opening a window", type=int, default=None)
     parser.add_argument("--roi", help="JSON file to load the ROI from (or save it to if missing)", default=None)
     args = parser.parse_args()
@@ -100,7 +102,8 @@ def main() -> int:
             if ok:
                 if detector_instance is None:
                     detector_instance = detector.Detector(frame.shape, roi, min_area_frac=0.0001, max_area_frac=0.05)
-                    manager = tracker.TrackManager(roi, tracker_type=args.tracker)
+                    manager = tracker.TrackManager(roi, tracker_type=args.tracker,
+                                                 min_centroid_dist_frac=args.min_centroid_dist)
 
                 # Primero detectar/trackear sobre el frame limpio; el overlay se dibuja despues
                 detections = detector_instance.detect(frame, extract=(n % args.detect_every == 0))

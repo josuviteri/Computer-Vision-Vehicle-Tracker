@@ -95,6 +95,7 @@ python src/main.py
 | `--fps` | FPS de reserva si el stream no informa los suyos | `30` |
 | `--detect-every` | Extraer detecciones cada N frames | `3` |
 | `--tracker` | Tipo de tracker: `KCF` o `CSRT` | `KCF` |
+| `--min-centroid-dist` | Ignora detecciones nuevas cuyo centroide esté a menos de esta fracción del tamaño del ROI del centroide de un track existente. `0` lo desactiva | `0.5` |
 | `--roi` | JSON con el ROI: se carga si existe, y si no se selecciona con el ratón y se guarda | — |
 | `--serve` | Puerto en el que mostrar la ejecución, para poder verlo en el buscador en lugar de abrir una ventana opencv | — |
 
@@ -111,6 +112,9 @@ En `configs/` hay ROIs ya seleccionados para los tres streams propuestos:
 | Carretera 1 | https://www.youtube.com/watch?v=Jy1Y9f8NEY0 | `configs/carretera_1.json` |
 | Cruce 2 | https://www.youtube.com/watch?v=4cA_-WAm-SE | `configs/cruce_2_1.json`, `configs/cruce-2_2.json`, `configs/cruce_2_3.json` (dos pasos de peatones y un cruce) |
 | Cruce 3 | https://www.youtube.com/watch?v=2juLrCH5w9U | `configs/cruce-3.json` |
+| Carretera 4 |  https://www.youtube.com/watch?v=JxAeRK743fg | `configs/carretera_4.json` |
+
+---
 
 ```bash
 python src/main.py --url https://www.youtube.com/watch?v=4cA_-WAm-SE --roi configs/cruce_2_1.json
@@ -140,10 +144,11 @@ Se detiene con `CTRL + C`.
 2. **ROI:** el usuario selecciona un polígono sobre el primer frame, el procesamiento se limita a esa zona.
 3. **Detección:** MOG2 se actualiza en **todos** los frames, los contornos se extraen solo cada `--detect-every` frames (apertura + cierre morfológico). Se filtra por área mínima/máxima **relativa al tamaño del frame**. Los primeros 100 frames son de calentamiento del modelo de fondo (sin detecciones).
 4. **Predicción y seguimiento:** en cada frame, Kalman predice la posición y KCF la actualiza. Si KCF falla o da un salto incoherente con la predicción, se suma un fallo y se usa la posición de Kalman.
-5. **Asociación:** en los frames de detección se asignan detecciones a tracks con el **algoritmo húngaro** (coste = 1 − IoU contra la posición *predicha*). Una detección emparejada corrige Kalman y **reinicializa KCF** (evita la deriva). Una detección sin emparejar intenta primero **recuperar un track `LOST`** cercano (conserva el ID) y, si no hay ninguno, crea un track nuevo.
+5. **Asociación:** en los frames de detección se asignan detecciones a tracks con el **algoritmo húngaro** (coste = 1 − IoU contra la posición *predicha*). Una detección emparejada corrige Kalman y **reinicializa KCF** (evita la deriva). Una detección sin emparejar intenta primero **recuperar un track `LOST`** cercano (conserva el ID) y, si no hay ninguno, crea un track nuevo, salvo que su centroide esté demasiado cerca del de un track existente, en cuyo caso se descarta para no re-detectar el mismo objeto.
 6. **Ciclo de vida:** `TENTATIVE` → `CONFIRMED` tras 3 aciertos (solo estos se dibujan y cuentan) → `LOST` tras 10 fallos → eliminado tras 60, si sale del ROI o si es un falso positivo de pocos frames.
 7. **Duplicados:** dos tracks con IoU > 0.6 durante 3 frames se fusionan conservando el ID más antiguo.
-8. **Conteo:** un vehículo se cuenta una única vez, al pasar a `CONFIRMED`.
+8. **ROIs contenidos:** si el ROI de un track rodea completamente al de otro, el más pequeño se elimina.
+9. **Conteo:** un vehículo se cuenta una única vez, al pasar a `CONFIRMED`.
 
 ## Visualización
 
