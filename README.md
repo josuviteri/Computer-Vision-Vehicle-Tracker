@@ -154,14 +154,6 @@ Se detiene con `CTRL + C`.
 
 Sobre el vídeo se dibuja el ROI, el bounding box y el ID de cada vehículo confirmado, y un contador con el **total** y los vehículos **activos**.
 
-## Fases del Proyecto
-
-- Fase 0 — Lectura de streaming en directo (hilo, prebuffer, reconexión)
-- Fase 1 — Selección interactiva del ROI
-- Fase 2 — Tracking robusto (KCF + Kalman + húngaro, ciclo de vida, conteo único)
-- Fase 3 — Analítica: homografía, velocidad, dirección y trayectorias (`analytics.py`, `draw.py`)
-- Persistencia del ROI por cámara, grabación de clips y evaluación cuantitativa (ver [PLAN.md](PLAN.md))
-
 ## Limitaciones Conocidas
 
 * **Oclusiones:** aglomeraciones de vehículos muy próximos pueden fusionarse en una sola detección e incluso transferirse entre objetos manteniendo el ID al salirse uno de ellos del ROI.
