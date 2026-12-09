@@ -173,10 +173,17 @@ Sobre el vídeo se dibuja el ROI, el bounding box y el ID de cada vehículo conf
 
 ## Referencias
 
-* Bradski, G. and Kaehler, A. *Learning OpenCV: Computer Vision with the OpenCV Library*. O'Reilly Media.
-* Documentación oficial de OpenCV.
-* S. S. Sahar, "Object Tracking Using KCF Algorithm." *International Journal of Computer Applications*, 2020.
-* Material docente de Procesamiento de Vídeo, Universidad de Deusto.
+1. Z. Zivkovic, "Improved adaptive Gaussian mixture model for background subtraction," in *Proceedings of the 17th International Conference on Pattern Recognition (ICPR)*, Cambridge, UK, 2004, pp. 28–31.
+2. J. F. Henriques, R. Caseiro, P. Martins, and J. Batista, "High-Speed Tracking with Kernelized Correlation Filters," *IEEE Transactions on Pattern Analysis and Machine Intelligence (TPAMI)*, vol. 37, no. 3, pp. 583–596, Mar. 2015.
+3. A. Lukežič, T. Vojíř, L. Čehovin Zajc, J. Matas, and M. Kristan, "Discriminative Correlation Filter with Channel and Spatial Reliability," in *Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR)*, Honolulu, HI, USA, 2017, pp. 6309–6318.
+4. A. Bewley, Z. Ge, L. Ott, F. Ramos, and B. Upcroft, "Simple Online and Realtime Tracking," in *Proceedings of the IEEE International Conference on Image Processing (ICIP)*, Phoenix, AZ, USA, 2016, pp. 3464–3468.
+5. R. E. Kalman, "A New Approach to Linear Filtering and Prediction Problems," *Journal of Basic Engineering*, vol. 82, no. 1, pp. 35–45, Mar. 1960.
+6. H. W. Kuhn, "The Hungarian Method for the Assignment Problem," *Naval Research Logistics Quarterly*, vol. 2, no. 1–2, pp. 83–97, Mar. 1955.
+7. G. Bradski and A. Kaehler, *Learning OpenCV: Computer Vision with the OpenCV Library*. Sebastopol, CA, USA: O'Reilly Media, 2008.
+8. OpenCV Team, *OpenCV: Open Source Computer Vision Library Documentation*. [En línea]. Disponible: https://docs.opencv.org/
+9. S. S. Sahar, "Object Tracking Using KCF Algorithm," *International Journal of Computer Applications*, 2020.
+10. Material docente de la asignatura Procesamiento de Vídeo, Facultad de Ingeniería, Universidad de Deusto, 2026.
+
 
 ---
 *Josu Viteri | 2026/11*
